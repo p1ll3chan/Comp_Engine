@@ -1,0 +1,2 @@
+[console_scripts]
+compsim = compsim_engine.interface.cli:main

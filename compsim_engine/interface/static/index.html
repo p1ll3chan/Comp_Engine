@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CompSim Engine Console</title>
+    <style>
+      :root {
+        --bg-a: #0f1d2e;
+        --bg-b: #1e3a4a;
+        --panel: rgba(255, 255, 255, 0.92);
+        --ink: #122033;
+        --ink-muted: #35506e;
+        --accent: #0d8f6f;
+        --accent-2: #f18f01;
+        --border: #c8d4e0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at 10% 10%, #2b5165 0%, transparent 45%),
+                    linear-gradient(120deg, var(--bg-a), var(--bg-b));
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        padding: 1.2rem;
+      }
+      .shell {
+        width: min(980px, 100%);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+      }
+      .head {
+        padding: 1rem 1.2rem;
+        background: linear-gradient(90deg, #e5f6f0, #fff6e8);
+        border-bottom: 1px solid var(--border);
+      }
+      .head h1 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      .head p {
+        margin: 0.35rem 0 0;
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 0;
+      }
+      .controls, .result {
+        padding: 1rem;
+      }
+      .controls {
+        border-right: 1px solid var(--border);
+        background: #fbfdff;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+        color: var(--ink-muted);
+      }
+      select, textarea, button {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font: inherit;
+      }
+      select, textarea {
+        padding: 0.55rem 0.7rem;
+        margin-bottom: 0.85rem;
+        background: #fff;
+      }
+      textarea {
+        min-height: 260px;
+        resize: vertical;
+        font-family: "JetBrains Mono", "Consolas", monospace;
+        font-size: 0.78rem;
+      }
+      button {
+        padding: 0.7rem;
+        background: linear-gradient(90deg, var(--accent), #0aa17d);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 120ms ease;
+      }
+      button:hover { transform: translateY(-1px); }
+      .result pre {
+        margin: 0;
+        background: #101922;
+        color: #d2e7fb;
+        border-radius: 12px;
+        padding: 1rem;
+        min-height: 420px;
+        overflow: auto;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 0.4rem;
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: #e7faf4;
+        color: #0e7a5f;
+        font-size: 0.72rem;
+      }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: 1fr; }
+        .controls { border-right: none; border-bottom: 1px solid var(--border); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="head">
+        <h1>CompSim Engine Console <span class="badge">API /run</span></h1>
+        <p>Dispatch FEA and CNC simulations using the unified framework payload format.</p>
+      </section>
+      <section class="grid">
+        <aside class="controls">
+          <label for="domain">Domain</label>
+          <select id="domain">
+            <option value="fea">fea</option>
+            <option value="cnc">cnc</option>
+          </select>
+
+          <label for="dimension">Dimension</label>
+          <select id="dimension">
+            <option value="1d">1d</option>
+            <option value="2d" selected>2d</option>
+            <option value="3d">3d</option>
+          </select>
+
+          <label for="input">input_data (JSON)</label>
+          <textarea id="input">{
+  "nodes": [0.0, 1.0, 2.0],
+  "elements": [
+    {"node_i": 0, "node_j": 1, "E": 210000000000.0, "A": 0.0001},
+    {"node_i": 1, "node_j": 2, "E": 210000000000.0, "A": 0.0001}
+  ],
+  "loads": {"2": 1000.0},
+  "fixed_dofs": [0]
+}</textarea>
+
+          <button id="runBtn">Run Simulation</button>
+        </aside>
+
+        <section class="result">
+          <pre id="output">Ready.</pre>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const runBtn = document.getElementById("runBtn");
+      const out = document.getElementById("output");
+
+      runBtn.addEventListener("click", async () => {
+        out.textContent = "Running...";
+
+        let inputData;
+        try {
+          inputData = JSON.parse(document.getElementById("input").value);
+        } catch (err) {
+          out.textContent = `Invalid JSON: ${err.message}`;
+          return;
+        }
+
+        const payload = {
+          domain: document.getElementById("domain").value,
+          dimension: document.getElementById("dimension").value,
+          input_data: inputData
+        };
+
+        try {
+          const res = await fetch("/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          out.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          out.textContent = `Request failed: ${err.message}`;
+        }
+      });
+    </script>
+  </body>
+</html>
