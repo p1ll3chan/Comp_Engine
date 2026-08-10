@@ -115,3 +115,4 @@ Then use:
 - If SciPy is unavailable, the framework provides a compatibility shim for the imported sparse symbols used by `PyFEA-2D`.
 - For full scientific stack parity, install: `pip install .[scientific]`.
 # Comp_Engine
+# Comp_Engine
