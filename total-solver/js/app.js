@@ -21,7 +21,7 @@ function render() {
     page = key === 'home' ? P.home() : head === 'solve' ? (id ? P.solver(id) : P.solver('lines')) : head === 'learn' ? (id ? P.lesson(id) : P.learn()) : head === 'cases' ? P.cases() : head === 'case' ? P.caseStudy(id) : head === 'practice' ? P.practice() : head === 'reference' ? P.reference() : head === 'verify' ? P.verify() : P.notFound();
   } catch (e) { console.error(e); page = h('div', { class: 'page' }, h('h1', {}, 'This page could not be shown'), h('p', {}, e.message), h('p', {}, 'A saved model may be damaged. ', h('button', { class: 'btn', onclick: () => { try { Object.keys(localStorage).filter(k => k.startsWith('ts.m.')).forEach(k => localStorage.removeItem(k)); } catch { /* nothing saved */ } route(); } }, 'Clear saved models and retry'))); }
   fill(main, page); scrollTo({ top: 0, behavior: 'instant' });
-  const title = main.querySelector('h1')?.textContent; document.title = key === 'home' || !title ? 'Total Solver' : `${title} · Total Solver`;
+  const title = main.querySelector('h1')?.textContent; document.title = key === 'home' || !title ? 'ForgeSim: Engineering Design Verification & G-Code Simulation Platform' : `${title} · ForgeSim`;
   nav.querySelectorAll('a').forEach(a => { const n = a.dataset.k; const on = n === head || (n === 'cases' && head === 'case'); a.toggleAttribute('aria-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.body.classList.remove('menu');
   solveBar(head === 'solve' ? id || 'lines' : null);

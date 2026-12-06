@@ -1,4 +1,4 @@
-# Total Solver
+# ForgeSim: Engineering Design Verification & G-Code Simulation Platform
 
 Five mechanical-engineering solvers on one learning website.
 
