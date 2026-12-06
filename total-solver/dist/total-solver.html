@@ -41,6 +41,8 @@ p, ul, ol, dl { margin: 0 } a { color: var(--accent); text-underline-offset: .18
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--panel) }
 .topin { display: flex; align-items: center; gap: 24px; min-height: 56px; padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)) }
 .brand { font: 700 1.3rem var(--head); color: var(--ink); text-decoration: none; white-space: nowrap }
+.brand-sub { font-size: .8em; font-weight: 600 }
+@media (max-width: 1360px) { .brand-sub { display: none } }
 #nav { display: flex; gap: 20px; flex: 1 } #nav a { color: var(--muted); text-decoration: none; padding: 16px 0; border-bottom: 0; font-weight: 500; position: relative }
 #nav a:hover { color: var(--ink) } #nav a[aria-current] { color: var(--ink) } #menu { display: none }
 #subnav { display: flex; gap: 4px; overflow-x: auto; padding: 6px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line); background: var(--soft) }
@@ -159,7 +161,7 @@ g.load line { stroke: var(--load); stroke-width: 2.4 } g.load polygon { fill: va
 <body>
 <a class="skip" href="#main" onclick="document.getElementById('main').focus();return false">Skip to content</a>
 <header class="top"><div class="topin">
-  <a class="brand" href="#home">Total Solver</a>
+  <a class="brand" href="#home">ForgeSim<span class="brand-sub">: Engineering Design Verification &amp; G-Code Simulation Platform</span></a>
   <button id="menu" class="btn sm" type="button" aria-label="Menu">Menu</button>
   <nav id="nav" aria-label="Main"></nav>
   <a id="gauge" href="#home" aria-label="Your progress"></a>
